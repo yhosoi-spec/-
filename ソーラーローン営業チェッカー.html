@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ソーラーローン 営業チェッカー</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.x/dist/tabler-icons.min.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#fff;--bg2:#f4f3ee;--bg3:#eceae3;
+  --text1:#1a1a18;--text2:#5f5e5a;--text3:#8a8980;
+  --border1:rgba(26,26,24,.12);--border2:rgba(26,26,24,.25);
+  --accent:#534AB7;--accent-bg:#EEEDFE;--accent-bd:#AFA9EC;--accent-dk:#3C3489;
+  --warn-bg:#FAEEDA;--warn-bd:#EF9F27;--warn-dk:#633806;--warn-md:#854F0B;
+  --err-bg:#FCEBEB;--err-bd:#F09595;--err-dk:#791F1F;--err-md:#A32D2D;
+  --ok-bg:#E8F5E9;--ok-bd:#81C784;--ok-dk:#1B5E20;--ok-md:#2E7D32;
+  --r-md:8px;--r-lg:12px;
+}
+html,body{min-height:100%;background:var(--bg2);font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans JP','Yu Gothic','Meiryo',sans-serif;font-size:16px;color:var(--text1);-webkit-font-smoothing:antialiased;}
+.app{width:100%;max-width:960px;margin:0 auto;}
+/* HEADER */
+.hdr{background:var(--bg);border-bottom:1px solid var(--border1);padding:11px 18px;display:flex;align-items:center;gap:11px;position:sticky;top:0;z-index:20;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+.hdr-icon{width:32px;height:32px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;color:#fff;font-size:17px;font-weight:700;font-family:inherit;}
+.hdr-title{font-size:15px;font-weight:700;color:var(--text1);}
+.hdr-sub{font-size:11px;color:var(--text2);margin-top:1px;}
+/* TABS */
+.tab-bar{display:flex;background:var(--bg);border-bottom:2px solid var(--border1);position:sticky;top:56px;z-index:19;}
+.tab-btn{flex:1;padding:11px 8px;font-size:13px;font-weight:600;font-family:inherit;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;background:transparent;color:var(--text2);cursor:pointer;transition:all .15s;line-height:1.3;}
+.tab-btn.on{color:var(--accent);border-bottom-color:var(--accent);}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+/* LAYOUT */
+.layout{display:flex;flex-direction:column;}
+.panel-left{padding:14px 14px 0;}
+.panel-right{padding:0 14px 28px;}
+/* LABELS */
+.sec-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.07em;margin:14px 0 7px;}
+.sec-label:first-child{margin-top:0;}
+.result-label{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.07em;margin:14px 0 7px;}
+/* BLOCK & FIELD */
+.block{background:var(--bg);border:1px solid var(--border1);border-radius:var(--r-lg);overflow:hidden;margin-bottom:10px;}
+.field{display:flex;align-items:center;padding:0 13px;min-height:48px;border-bottom:1px solid var(--border1);}
+.field:last-child{border-bottom:none;}
+.field-lbl{font-size:13px;color:var(--text2);flex:0 0 90px;line-height:1.4;}
+.field-body{flex:1;display:flex;align-items:center;gap:5px;justify-content:flex-end;}
+.field-auto{flex:1;text-align:right;font-size:14px;font-weight:600;color:var(--text2);}
+/* DATE FIELD */
+.date-field{display:flex;align-items:center;padding:0 13px;min-height:48px;border-bottom:1px solid var(--border1);}
+.date-field:last-child{border-bottom:none;}
+.date-inner{display:flex;align-items:center;gap:4px;flex:1;}
+/* NUMBER INPUT */
+.ni{border:1px solid var(--border1);background:var(--bg2);border-radius:6px;font-size:15px;font-weight:600;color:var(--text1);text-align:right;padding:5px 6px;outline:none;-moz-appearance:textfield;font-family:inherit;transition:border-color .15s;}
+.ni::-webkit-inner-spin-button,.ni::-webkit-outer-spin-button{-webkit-appearance:none;}
+.ni:focus{border-color:var(--accent);background:var(--accent-bg);}
+.ni-year{width:72px;}.ni-erayear{width:44px;}.ni-mo{width:40px;}.ni-day{width:40px;}.ni-wide{width:78px;}.ni-ym{width:48px;}.ni-ly{width:52px;}
+/* TEXT INPUT (comma) */
+.ti{border:1px solid var(--border1);background:var(--bg2);border-radius:6px;font-size:14px;font-weight:600;color:var(--accent-dk);text-align:right;padding:5px 8px;outline:none;font-family:inherit;transition:border-color .15s;width:145px;}
+.ti:focus{border-color:var(--accent);background:var(--accent-bg);}
+.ti-sm{width:100px;}
+.unit{font-size:13px;color:var(--text2);flex-shrink:0;}
+/* SELECT */
+.fsel,.esel{border:1px solid var(--border1);background:var(--bg2);border-radius:6px;font-size:14px;font-weight:600;color:var(--text1);padding:5px 8px;outline:none;font-family:inherit;cursor:pointer;}
+.fsel:focus,.esel:focus{border-color:var(--accent);}
+/* TOGGLE */
+.tgl-wrap,.mo6-wrap{display:flex;background:var(--bg2);border:1px solid var(--border1);border-radius:7px;padding:2px;gap:2px;}
+.tgl,.mo6{border:none;background:transparent;padding:4px 10px;font-size:12px;font-weight:500;border-radius:5px;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;}
+.tgl.on,.mo6.on{background:var(--bg);color:var(--text1);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.1);}
+/* COUNT */
+.count-field{display:flex;align-items:center;padding:9px 13px;background:var(--bg2);border-top:1px solid var(--border1);}
+.count-lbl{font-size:12px;color:var(--text2);flex:1;}
+.count-val{font-size:17px;font-weight:700;color:var(--accent);}
+.count-unit{font-size:12px;color:var(--accent);margin-left:2px;}
+/* AGE PILL */
+.age-pill{display:inline-flex;align-items:baseline;gap:4px;padding:7px 13px;background:var(--bg);border:1px solid var(--border1);border-radius:20px;margin-bottom:10px;}
+.age-big{font-size:19px;font-weight:700;color:var(--text1);}
+.age-sm{font-size:12px;color:var(--text2);}
+/* RESET */
+.reset-btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px;border:1px solid var(--border2);border-radius:var(--r-lg);background:transparent;font-size:14px;font-weight:500;color:var(--text1);cursor:pointer;font-family:inherit;margin-top:6px;transition:background .15s;}
+.reset-btn:hover{background:var(--bg3);}
+/* HERO */
+.result-hero{border-radius:var(--r-lg);padding:16px 18px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+.hero-ok{background:var(--accent-bg);border:1px solid var(--accent-bd);}
+.hero-warn{background:var(--warn-bg);border:1px solid var(--warn-bd);}
+.hero-ng{background:var(--err-bg);border:1px solid var(--err-bd);}
+.hero-main{flex:1;}
+.hero-lbl{font-size:11px;font-weight:600;margin:0 0 4px;}
+.hero-ok .hero-lbl{color:var(--accent);}.hero-warn .hero-lbl{color:var(--warn-md);}.hero-ng .hero-lbl{color:var(--err-md);}
+.hero-num{font-size:34px;font-weight:700;line-height:1.1;}
+.hero-ok .hero-num{color:var(--accent-dk);}.hero-warn .hero-num{color:var(--warn-dk);}.hero-ng .hero-num{color:var(--err-dk);}
+.hero-num .u{font-size:15px;font-weight:400;margin-left:2px;margin-right:5px;}
+.hero-num .mou{font-size:13px;font-weight:400;margin-left:2px;}
+.hero-date{font-size:13px;font-weight:600;margin:6px 0 2px;display:flex;align-items:center;gap:5px;}
+.hero-ok .hero-date{color:var(--accent-dk);}.hero-warn .hero-date{color:var(--warn-dk);}.hero-ng .hero-date{color:var(--err-dk);}
+.hero-sub{font-size:11px;margin:2px 0 0;line-height:1.5;}
+.hero-ok .hero-sub{color:var(--accent);}.hero-warn .hero-sub{color:var(--warn-md);}.hero-ng .hero-sub{color:var(--err-md);}
+.hero-badge{flex-shrink:0;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;}
+.hero-ok .hero-badge{background:var(--accent);color:#fff;}.hero-warn .hero-badge{background:#EF9F27;color:#fff;}.hero-ng .hero-badge{background:#E24B4A;color:#fff;}
+/* GRIDS & STATS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px;}
+.stat{background:var(--bg);border:1px solid var(--border1);border-radius:var(--r-md);padding:10px 12px;}
+.stat-lbl{font-size:11px;color:var(--text3);margin:0 0 3px;}
+.stat-val{font-size:16px;font-weight:700;color:var(--text1);}
+.stat-val.accent{color:var(--accent);}.stat-val.cok{color:var(--ok-dk);}.stat-val.cng{color:var(--err-md);}
+.stat-val small{font-size:11px;font-weight:400;color:var(--text2);margin-left:2px;}
+.stat-val.sm14{font-size:14px;}
+/* REV BLOCK */
+.rev-block{background:var(--bg);border:1px solid var(--border1);border-radius:var(--r-lg);padding:13px;margin-bottom:8px;}
+.rev-title{font-size:11px;color:var(--text2);margin:0 0 9px;display:flex;align-items:center;gap:5px;}
+.limit-note{font-size:11px;color:var(--text3);margin:0 0 9px;padding:7px 10px;background:var(--bg2);border-radius:var(--r-md);}
+.rev-row{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--border1);}
+.rev-row:last-of-type{border-bottom:none;padding-bottom:0;}
+.rev-lbl{font-size:12px;color:var(--text2);flex:1;}
+.rev-val{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap;}
+/* INFO BLOCK (accordion) */
+.info-block{background:var(--bg);border:1px solid var(--border1);border-radius:var(--r-lg);overflow:hidden;margin-bottom:8px;}
+.info-hdr{padding:10px 13px;background:var(--bg2);border-bottom:1px solid var(--border1);font-size:12px;font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:space-between;user-select:none;}
+.info-body{padding:12px 13px;}
+.info-body ul{padding-left:16px;}
+.info-body li{font-size:12px;line-height:1.9;color:var(--text2);}
+/* INFO BLOCK - colored sections */
+.info-ng-hdr{background:#FDECEA !important;color:var(--err-dk) !important;border-bottom:1px solid #F5C6C6 !important;}
+.info-section{padding:10px 13px;}
+.info-section-danger{background:#FFF0F0;border-bottom:1px solid #F5C6C6;}
+.info-section-safe{background:#F0FFF4;border-bottom:1px solid #B7E4C7;}
+.info-section-title{font-size:12px;font-weight:700;margin-bottom:6px;}
+.info-section-danger .info-section-title{color:#7B1A1A;}
+.info-section-safe .info-section-title{color:#1A4731;}
+.info-section ul{padding-left:16px;}
+.info-section li{font-size:12px;line-height:1.9;}
+.info-section-danger li{color:#6B1A1A;font-weight:500;}
+.info-section-safe li{color:#1A4731;font-weight:500;}
+/* LIVING TABLE */
+.ltable{width:100%;border-collapse:collapse;font-size:12px;}
+.ltable th{background:var(--bg2);color:var(--text2);padding:6px 8px;border:1px solid var(--border1);font-weight:600;text-align:center;}
+.ltable td{padding:6px 8px;border:1px solid var(--border1);text-align:right;color:var(--text1);}
+.ltable td:first-child{text-align:center;color:var(--text2);}
+/* EMPTY */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:180px;gap:10px;color:var(--text3);}
+.empty-state i{font-size:36px;opacity:.4;}.empty-state p{font-size:13px;}
+/* RESPONSIVE */
+@media(min-width:600px){
+  .hdr{padding:13px 24px;}
+  .hdr-icon{width:34px;height:34px;}
+  .hdr-title{font-size:16px;}
+  .tab-bar{top:59px;}
+  .layout{flex-direction:row;align-items:flex-start;gap:18px;padding:20px 24px;}
+  .panel-left{flex:0 0 320px;padding:0;position:sticky;top:120px;}
+  .panel-right{flex:1;min-width:0;padding:0;}
+  .result-label{margin-top:0;}
+  .sec-label:first-child{margin-top:0;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-icon">歳</div>
+  <div>
+    <div class="hdr-title">ソーラーローン 営業チェッカー</div>
+    <div class="hdr-sub">信販支払可能 ＆ 完済時年齢</div>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn on" id="tb-shinpan" onclick="switchTab('shinpan')">信販 支払可能チェック</button>
+  <button class="tab-btn" id="tb-age" onclick="switchTab('age')">完済時 年齢チェック</button>
+</div>
+
+<!-- ======= TAB: 信販 ======= -->
+<div id="tab-shinpan" class="tab-content active">
+  <div class="layout">
+    <div class="panel-left">
+      <p class="sec-label">顧客情報</p>
+      <div class="block">
+        <div class="field">
+          <span class="field-lbl">年収（円）</span>
+          <div class="field-body">
+            <input type="tel" class="ti" id="income" value="3,000,000" oninput="fcInt(this)" onblur="fcInt(this)">
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl" style="line-height:1.3">配偶者年収（円）<br><small style="font-size:10px;font-weight:400;color:var(--text3)">合算＝1/2を加算</small></span>
+          <div class="field-body">
+            <input type="tel" class="ti" id="spouse" value="0" oninput="fcInt(this)" onblur="fcInt(this)">
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">合算年収【自動】</span>
+          <div class="field-body"><span class="field-auto" id="r_combined">—</span></div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">家族人数</span>
+          <div class="field-body">
+            <select class="fsel" id="members" onchange="calcShinpan()">
+              <option value="1">1人</option><option value="2">2人</option>
+              <option value="3">3人</option><option value="4">4人</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">住宅ローン</span>
+          <div class="field-body">
+            <select class="fsel" id="mortgage" onchange="calcShinpan()">
+              <option value="1">有</option><option value="0">無</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">生活維持費【自動】</span>
+          <div class="field-body"><span class="field-auto" id="r_living">—</span></div>
+        </div>
+      </div>
+      <p class="sec-label">ローン条件</p>
+      <div class="block">
+        <div class="field">
+          <span class="field-lbl" style="line-height:1.3">クレジット残高<br><small style="font-size:10px;font-weight:400;color:var(--text3)">住宅ローン除く・年間</small></span>
+          <div class="field-body">
+            <input type="tel" class="ti ti-sm" id="p1c" value="0" oninput="fcInt(this)" onblur="fcInt(this)">
+            <span class="unit">円</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">信販契約金額</span>
+          <div class="field-body">
+            <input type="tel" class="ti ti-sm" id="p1a" value="4,400,000" oninput="fcInt(this)" onblur="fcInt(this)">
+            <span class="unit">円</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">ローン年数</span>
+          <div class="field-body">
+            <input type="number" class="ni ni-ly" id="p1y" value="20" min="1" max="50" oninput="calcShinpan()" inputmode="numeric">
+            <span class="unit">年</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">金利（年率）</span>
+          <div class="field-body">
+            <input type="number" class="ni ni-wide" id="p1r" value="2.0" min="0" max="20" step="0.01" oninput="calcShinpan()" inputmode="decimal">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+      <button class="reset-btn" onclick="resetShinpan()"><i class="ti ti-refresh"></i>次のお客様へリセット</button>
+    </div>
+    <div class="panel-right">
+      <p class="result-label">計算結果</p>
+      <div id="shinpan-results">
+        <div class="empty-state"><i class="ti ti-calculator"></i><p>年収とローン条件を入力してください</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======= TAB: 年齢 ======= -->
+<div id="tab-age" class="tab-content">
+  <div class="layout">
+    <div class="panel-left">
+      <p class="sec-label">顧客情報</p>
+      <div class="block">
+        <div class="field">
+          <span class="field-lbl">生年月日</span>
+          <div class="field-body">
+            <div class="tgl-wrap">
+              <button class="tgl on" id="bb-s" onclick="setBM('s')">西暦</button>
+              <button class="tgl"    id="bb-w" onclick="setBM('w')">和暦</button>
+            </div>
+          </div>
+        </div>
+        <div class="date-field" id="bsr">
+          <div class="date-inner">
+            <input type="number" class="ni ni-year" id="bY" value="1970" min="1868" max="2010" oninput="ua()" inputmode="numeric" placeholder="西暦年">
+            <span class="unit">年</span>
+            <input type="number" class="ni ni-mo" id="bMo" value="1" min="1" max="12" oninput="ua()" inputmode="numeric">
+            <span class="unit">月</span>
+            <input type="number" class="ni ni-day" id="bD" value="1" min="1" max="31" oninput="ua()" inputmode="numeric">
+            <span class="unit">日</span>
+          </div>
+        </div>
+        <div class="date-field" id="bwr" style="display:none">
+          <div class="date-inner">
+            <select class="esel" id="bE" onchange="ua()">
+              <option value="r">令和</option><option value="h">平成</option>
+              <option value="s" selected>昭和</option><option value="t">大正</option><option value="m">明治</option>
+            </select>
+            <input type="number" class="ni ni-erayear" id="bEY" value="45" min="1" max="99" oninput="ua()" inputmode="numeric">
+            <span class="unit">年</span>
+            <input type="number" class="ni ni-mo" id="bEM" value="1" min="1" max="12" oninput="ua()" inputmode="numeric">
+            <span class="unit">月</span>
+            <input type="number" class="ni ni-day" id="bED" value="1" min="1" max="31" oninput="ua()" inputmode="numeric">
+            <span class="unit">日</span>
+          </div>
+        </div>
+      </div>
+      <div class="age-pill">
+        <i class="ti ti-user" style="font-size:15px;color:var(--text2)"></i>
+        <span class="age-sm">現在年齢：</span>
+        <span class="age-big" id="curAge">—</span>
+        <span class="age-sm" id="curAgeSub"></span>
+      </div>
+      <p class="sec-label">ローン条件</p>
+      <div class="block">
+        <div class="field">
+          <span class="field-lbl">借入金額</span>
+          <div class="field-body">
+            <input type="number" class="ni ni-wide" id="lAmt" value="200" min="1" step="10" oninput="ua()" inputmode="numeric">
+            <span class="unit">万円</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">支払開始</span>
+          <div class="field-body">
+            <input type="number" class="ni ni-wide" id="sY" min="2000" max="2060" oninput="ua()" inputmode="numeric">
+            <span class="unit">年</span>
+            <input type="number" class="ni ni-ym" id="sMo" min="1" max="12" oninput="ua()" inputmode="numeric">
+            <span class="unit">月</span>
+          </div>
+        </div>
+        <div class="field">
+          <span class="field-lbl">借入期間</span>
+          <div class="field-body">
+            <input type="number" class="ni ni-ly" id="lY" value="15" min="1" max="50" oninput="ua()" inputmode="numeric">
+            <span class="unit">年</span>
+            <div class="mo6-wrap" style="margin-left:5px">
+              <button class="mo6 on" id="mo6-0" onclick="setMo6(0)">0ヶ月</button>
+              <button class="mo6"    id="mo6-6" onclick="setMo6(6)">6ヶ月</button>
+            </div>
+          </div>
+        </div>
+        <div class="count-field">
+          <span class="count-lbl"><i class="ti ti-repeat" style="font-size:13px;vertical-align:-2px;margin-right:4px;color:var(--text3)"></i>支払回数（1ヶ月＝1回）</span>
+          <span class="count-val" id="countVal">180</span>
+          <span class="count-unit">回</span>
+        </div>
+        <div class="field">
+          <span class="field-lbl">金利（年率）</span>
+          <div class="field-body">
+            <input type="number" class="ni ni-wide" id="rate" value="1.9" min="0" max="20" step="0.01" oninput="ua()" inputmode="decimal">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+      <button class="reset-btn" onclick="resetAge()"><i class="ti ti-refresh"></i>次のお客様へリセット</button>
+    </div>
+    <div class="panel-right">
+      <p class="result-label">計算結果</p>
+      <div id="age-results">
+        <div class="empty-state"><i class="ti ti-calculator"></i><p>生年月日とローン条件を入力してください</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+<script>
+// ===== SHARED =====
+const TODAY=new Date();TODAY.setHours(0,0,0,0);
+function switchTab(t){
+  ['shinpan','age'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.toggle('active',id===t);
+    document.getElementById('tb-'+id).classList.toggle('on',id===t);
+  });
+}
+function toggleInfo(el){
+  const body=el.nextElementSibling;
+  const open=body.style.display!=='none'&&body.style.display!=='';
+  body.style.display=open?'none':'block';
+  el.querySelector('.arr').textContent=open?'▾':'▴';
+}
+
+// ===== 信販 =====
+const LIVING=[[1160000,900000],[1770000,1360000],[2090000,1690000],[2400000,2000000]];
+function gvRaw(id){const el=document.getElementById(id);if(!el)return 0;const s=(el.value+'').replace(/[^0-9.]/g,'');return s?parseFloat(s):0;}
+function comma(n){const neg=n<0,s=''+Math.round(Math.abs(n));let r='';for(let i=0;i<s.length;i++){if(i>0&&(s.length-i)%3===0)r+=',';r+=s[i];}return(neg?'-':'')+r;}
+function fmtYen(n){return comma(n)+' 円';}
+function fcInt(el){const raw=(el.value+'').replace(/[^0-9]/g,'');if(raw)el.value=comma(parseInt(raw,10));calcShinpan();}
+function mPay(principal,annualRate,years){const n=years*12;if(n<=0||principal<=0)return 0;if(annualRate<=0)return Math.round(principal/n);const r=annualRate/100/12,pow=Math.pow(1+r,n);return Math.round(principal*r*pow/(pow-1));}
+
+function calcShinpan(){
+  const income=gvRaw('income'),spouse=gvRaw('spouse'),combined=income+Math.floor(spouse/2);
+  document.getElementById('r_combined').textContent=fmtYen(combined);
+  const mem=Math.min(parseInt(document.getElementById('members').value)||1,4);
+  const mg=parseInt(document.getElementById('mortgage').value);
+  const living=LIVING[mem-1][mg?0:1];
+  document.getElementById('r_living').textContent=fmtYen(living);
+  const credit=gvRaw('p1c'),loanAmt=gvRaw('p1a'),loanYrs=parseFloat(document.getElementById('p1y').value)||0,rate=parseFloat(document.getElementById('p1r').value)||0;
+  const cap=combined-credit-living,monthly=mPay(loanAmt,rate,loanYrs),loanY=monthly*12,diff=cap-loanY,isOk=diff>=0;
+  const hc=isOk?'hero-ok':'hero-ng',badge=isOk?'✓':'✕';
+  document.getElementById('shinpan-results').innerHTML=`
+  <div class="result-hero ${hc}">
+    <div class="hero-main">
+      <p class="hero-lbl">${isOk?'支払可能（見込）':'要確認（支払不可見込）'}</p>
+      <p class="hero-num" style="font-size:22px;margin-top:2px">${isOk?'支払可能見込':'支払不可見込'}</p>
+    </div>
+    <div class="hero-badge">${badge}</div>
+  </div>
+  <div class="grid2">
+    <div class="stat"><p class="stat-lbl">年間支払可能見込額</p><p class="stat-val sm14">${fmtYen(cap)}</p></div>
+    <div class="stat"><p class="stat-lbl">月額支払可能見込額</p><p class="stat-val sm14">${fmtYen(Math.round(cap/12))}</p></div>
+    <div class="stat"><p class="stat-lbl">年間ローン返済額</p><p class="stat-val sm14">${fmtYen(loanY)}</p></div>
+    <div class="stat"><p class="stat-lbl">月額ローン返済額</p><p class="stat-val sm14">${fmtYen(monthly)}</p></div>
+  </div>
+  <div class="stat" style="margin-bottom:8px">
+    <p class="stat-lbl">${isOk?'余裕額（年間）':'不足額（年間）'}</p>
+    <p class="stat-val ${isOk?'cok':'cng'}">${fmtYen(Math.abs(diff))}</p>
+  </div>
+  ${!isOk?`<div class="info-block"><div class="info-hdr info-ng-hdr">⚠ 支払不可見込の要因</div><div class="info-section info-section-danger"><p class="info-section-title">考えられる要因</p><ul><li>年収が低い、または扶養家族が多く生活維持費控除後の余裕が少ない</li><li>クレジット残高が多く、借入残高が上限目安に達している</li></ul></div></div>`:''}
+  <div class="info-block">
+    <div class="info-hdr" onclick="toggleInfo(this)">審査が通らない場合の要因と対策 <span class="arr">▾</span></div>
+    <div class="info-body" style="display:none;padding:0;">
+      <div class="info-section info-section-danger">
+        <p class="info-section-title">考えられる要因</p>
+        <ul><li>既存ローンの支払いに滞りがある・引落としが遅れがち</li><li>過去に延滞・債務整理等のトラブルがある</li><li>配偶者の支払い状況が影響している場合がある</li></ul>
+      </div>
+      <div class="info-section info-section-safe">
+        <p class="info-section-title">対策</p>
+        <ul><li>家族の連帯保証人（60歳未満・有職者）を設定する</li><li>頭金を設定して借入額を減額する</li><li>信販会社を変えて審査を申し込む</li><li>銀行融資を検討する</li></ul>
+      </div>
+    </div>
+  </div>
+  <div class="info-block">
+    <div class="info-hdr" onclick="toggleInfo(this)">生活維持費 参照テーブル <span class="arr">▾</span></div>
+    <div class="info-body" style="display:none">
+      <table class="ltable"><thead><tr><th>家族人数</th><th>住宅ローン有</th><th>住宅ローン無</th></tr></thead>
+      <tbody><tr><td>1人</td><td>1,160,000円</td><td>900,000円</td></tr><tr><td>2人</td><td>1,770,000円</td><td>1,360,000円</td></tr><tr><td>3人</td><td>2,090,000円</td><td>1,690,000円</td></tr><tr><td>4人</td><td>2,400,000円</td><td>2,000,000円</td></tr></tbody></table>
+    </div>
+  </div>`;
+}
+function resetShinpan(){
+  document.getElementById('income').value='3,000,000';document.getElementById('spouse').value='0';
+  document.getElementById('members').value='1';document.getElementById('mortgage').value='1';
+  document.getElementById('p1c').value='0';document.getElementById('p1a').value='4,400,000';
+  document.getElementById('p1y').value='20';document.getElementById('p1r').value='2.0';
+  calcShinpan();window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ===== 年齢 =====
+const EO={r:2018,h:1988,s:1925,t:1911,m:1867};
+const LIMIT_Y=80,LIMIT_M=11;
+let bm='s',extraMo=0;
+(function(){const n=new Date();document.getElementById('sY').value=n.getFullYear();document.getElementById('sMo').value=n.getMonth()+1;})();
+function e2w(era,y){return EO[era]+parseInt(y);}
+function w2e(y,m,d){const dt=new Date(y,m-1,d);if(dt>=new Date(2019,4,1))return{era:'r',ey:y-2018};if(dt>=new Date(1989,0,8))return{era:'h',ey:y-1988};if(dt>=new Date(1926,11,25))return{era:'s',ey:y-1925};if(dt>=new Date(1912,6,30))return{era:'t',ey:y-1911};return{era:'m',ey:y-1867};}
+function setBM(mode){bm=mode;if(mode==='s'){document.getElementById('bsr').style.display='flex';document.getElementById('bwr').style.display='none';document.getElementById('bb-s').classList.add('on');document.getElementById('bb-w').classList.remove('on');const wy=e2w(document.getElementById('bE').value,document.getElementById('bEY').value);document.getElementById('bY').value=wy;document.getElementById('bMo').value=document.getElementById('bEM').value;document.getElementById('bD').value=document.getElementById('bED').value;}else{document.getElementById('bsr').style.display='none';document.getElementById('bwr').style.display='flex';document.getElementById('bb-s').classList.remove('on');document.getElementById('bb-w').classList.add('on');const y=parseInt(document.getElementById('bY').value)||1970;const m2=parseInt(document.getElementById('bMo').value)||1;const d=parseInt(document.getElementById('bD').value)||1;const{era,ey}=w2e(y,m2,d);document.getElementById('bE').value=era;document.getElementById('bEY').value=ey;document.getElementById('bEM').value=m2;document.getElementById('bED').value=d;}ua();}
+function setMo6(v){extraMo=v;document.getElementById('mo6-0').classList.toggle('on',v===0);document.getElementById('mo6-6').classList.toggle('on',v===6);ua();}
+function getBirth(){if(bm==='s'){const y=parseInt(document.getElementById('bY').value),m=parseInt(document.getElementById('bMo').value),d=parseInt(document.getElementById('bD').value);if(!y||!m||!d)return null;return new Date(y,m-1,d);}const era=document.getElementById('bE').value,ey=parseInt(document.getElementById('bEY').value),m=parseInt(document.getElementById('bEM').value),d=parseInt(document.getElementById('bED').value);if(!ey||!m||!d)return null;return new Date(e2w(era,ey),m-1,d);}
+function calcAge(birth,ref){let y=ref.getFullYear()-birth.getFullYear(),m=ref.getMonth()-birth.getMonth();if(ref.getDate()<birth.getDate())m--;if(m<0){y--;m+=12;}return{y,m};}
+function addMo(date,mo){const d=new Date(date);d.setMonth(d.getMonth()+mo);return d;}
+function mosBetween(a,b){return(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth());}
+function fmtYM(dt){return dt.getFullYear()+'年'+(dt.getMonth()+1)+'月';}
+function fmtPeriod(mo){if(mo<=0)return'—';const y=Math.floor(mo/12),m=mo%12;if(y===0)return m+'ヶ月';if(m===0)return y+'年';return y+'年'+m+'ヶ月';}
+
+function ua(){
+  const birth=getBirth(),sY=parseInt(document.getElementById('sY').value),sMo=parseInt(document.getElementById('sMo').value),lY=parseInt(document.getElementById('lY').value)||0,totalMo=lY*12+extraMo,amt=(parseFloat(document.getElementById('lAmt').value)||0)*10000,r=parseFloat(document.getElementById('rate').value)||0;
+  document.getElementById('countVal').textContent=totalMo>0?totalMo:'—';
+  if(birth&&birth<TODAY){const a=calcAge(birth,TODAY);document.getElementById('curAge').textContent=a.y+'歳';document.getElementById('curAgeSub').textContent=a.m+'ヶ月';}else{document.getElementById('curAge').textContent='—';document.getElementById('curAgeSub').textContent='';}
+  const res=document.getElementById('age-results');
+  if(!birth||!sY||!sMo||totalMo===0){res.innerHTML='<div class="empty-state"><i class="ti ti-calculator"></i><p>生年月日とローン条件を入力してください</p></div>';return;}
+  const startDate=new Date(sY,sMo-1,1),compDate=addMo(startDate,totalMo-1),compLastDay=new Date(compDate.getFullYear(),compDate.getMonth()+1,0),ageAtComp=calcAge(birth,compLastDay),ageTotal=ageAtComp.y*12+ageAtComp.m,limitTotal=LIMIT_Y*12+LIMIT_M;
+  let monthly=0,totalPay=0,interest=0;
+  if(amt>0){if(r===0){monthly=amt/totalMo;totalPay=amt;}else{const mr=r/100/12;monthly=amt*mr*Math.pow(1+mr,totalMo)/(Math.pow(1+mr,totalMo)-1);totalPay=monthly*totalMo;}interest=totalPay-amt;}
+  const elapsed=Math.max(0,mosBetween(startDate,TODAY)),remaining=Math.max(0,totalMo-elapsed);
+  const nextM27=new Date(TODAY.getFullYear(),TODAY.getMonth()+1,27);
+  function maxP(ldt){const mo=mosBetween(nextM27,ldt);return mo>0?mo+1:0;}
+  const lim79_11=new Date(birth.getFullYear()+79,birth.getMonth()+11,1),lim80_6=new Date(birth.getFullYear()+80,birth.getMonth()+6,1),limMax=new Date(birth.getFullYear()+LIMIT_Y,birth.getMonth()+LIMIT_M,1);
+  let hc,badge,slbl,ssub;
+  if(ageTotal<70*12){hc='hero-ok';badge='✓';slbl='審査対象年齢内';ssub='完済時年齢に問題ありません';}
+  else if(ageTotal<limitTotal){hc='hero-warn';badge='!';slbl='要確認（金融機関による）';ssub='一部の金融機関で制限がある場合があります';}
+  else{hc='hero-ng';badge='✕';slbl='上限超過（'+LIMIT_Y+'歳'+LIMIT_M+'ヶ月）';ssub='完済時年齢が上限を超えています（一部の信販会社で完済時年齢の上限が異なる場合があります）';}
+  const pLabel=lY+'年'+(extraMo>0?extraMo+'ヶ月':'');
+  res.innerHTML=`
+  <div class="result-hero ${hc}">
+    <div class="hero-main">
+      <p class="hero-lbl">${slbl}</p>
+      <p class="hero-num">${ageAtComp.y}<span class="u">歳</span>${ageAtComp.m}<span class="mou">ヶ月</span></p>
+      <p class="hero-date"><i class="ti ti-calendar" style="font-size:12px"></i>完済年月：${fmtYM(compDate)}</p>
+      <p class="hero-sub">${ssub}</p>
+    </div>
+    <div class="hero-badge">${badge}</div>
+  </div>
+  <div class="grid3">
+    <div class="stat"><p class="stat-lbl">借入期間</p><p class="stat-val sm14">${pLabel}</p></div>
+    <div class="stat"><p class="stat-lbl">支払回数</p><p class="stat-val accent">${totalMo}<small>回</small></p></div>
+    <div class="stat"><p class="stat-lbl">残回数（今日〜）</p><p class="stat-val sm14">${remaining>0?remaining+'<small>回</small>':'完済済み'}</p></div>
+  </div>
+  <div class="grid2">
+    <div class="stat"><p class="stat-lbl">月々の返済額</p><p class="stat-val">${amt>0?'¥'+Math.round(monthly).toLocaleString('ja-JP'):'—'}</p></div>
+    <div class="stat"><p class="stat-lbl">総返済額</p><p class="stat-val">${amt>0?Math.round(totalPay/10000).toLocaleString()+'<small>万円</small>':'—'}</p></div>
+    <div class="stat"><p class="stat-lbl">うち利息合計</p><p class="stat-val">${amt>0?Math.round(interest/10000).toLocaleString()+'<small>万円</small>':'—'}</p></div>
+    <div class="stat"><p class="stat-lbl">残返済期間（今日〜）</p><p class="stat-val sm14">${fmtPeriod(remaining)}</p></div>
+  </div>
+  <div class="rev-block">
+    <p class="rev-title"><i class="ti ti-arrows-exchange" style="font-size:13px"></i>完済年齢の逆算（次月27日から借り入れた場合）</p>
+    <p class="limit-note">上限 ${LIMIT_Y}歳${LIMIT_M}ヶ月 → 最大 ${fmtPeriod(maxP(limMax))}（${maxP(limMax)}回払い）</p>
+    <div class="rev-row"><span class="rev-lbl">79歳11ヶ月完済なら最大</span><span class="rev-val">${fmtPeriod(maxP(lim79_11))}（${maxP(lim79_11)}回）</span></div>
+    <div class="rev-row"><span class="rev-lbl">80歳6ヶ月完済なら最大</span><span class="rev-val">${fmtPeriod(maxP(lim80_6))}（${maxP(lim80_6)}回）</span></div>
+    <div class="rev-row"><span class="rev-lbl">80歳11ヶ月完済なら最大</span><span class="rev-val">${fmtPeriod(maxP(limMax))}（${maxP(limMax)}回）</span></div>
+    <p class="limit-note" style="margin-top:6px;margin-bottom:0">※一部の信販会社で完済時年齢の上限が異なる場合があります</p>
+  </div>`;
+}
+function resetAge(){
+  document.getElementById('bY').value='1970';document.getElementById('bMo').value='1';document.getElementById('bD').value='1';
+  document.getElementById('bEY').value='45';document.getElementById('bEM').value='1';document.getElementById('bED').value='1';
+  document.getElementById('lY').value='15';document.getElementById('lAmt').value='200';document.getElementById('rate').value='1.9';
+  setMo6(0);if(bm==='w')setBM('s');ua();window.scrollTo({top:0,behavior:'smooth'});
+}
+calcShinpan();ua();
+</script>
+</body>
+</html>
